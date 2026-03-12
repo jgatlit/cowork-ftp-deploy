@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Loading Dashboard...</title>
+<style>
+:root {
+  --primary: #1a2744;
+  --primary-light: #2d5a7b;
+  --accent: #e8723a;
+  --accent-light: #fdf0ed;
+  --surface: #f7f9fc;
+  --surface-alt: #e8f0f6;
+  --text: #1a1a2e;
+  --text-muted: #5a6578;
+  --border: #d1d9e6;
+  --success: #2d8a4e;
+  --success-light: #e8f5e9;
+  --warning: #d4a017;
+  --warning-light: #fff8e1;
+  --card-shadow: 0 2px 8px rgba(26,39,68,0.08);
+  --radius: 8px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--surface);
+  color: var(--text);
+  line-height: 1.6;
+}
+.container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+header {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+  color: #fff;
+  padding: 48px 0 40px;
+}
+header h1 { font-size: 2rem; font-weight: 700; margin-bottom: 8px; }
+header .subtitle { font-size: 1.05rem; opacity: 0.85; margin-bottom: 20px; }
+header .meta {
+  display: flex; gap: 24px; flex-wrap: wrap;
+  font-size: 0.85rem; opacity: 0.7;
+}
+main { padding: 32px 0 48px; }
+
+.dashboard-table { width: 100%; border-collapse: collapse; background: #fff; border-radius: var(--radius); overflow: hidden; box-shadow: var(--card-shadow); }
+.dashboard-table thead th {
+  background: var(--primary);
+  color: #fff;
+  padding: 12px 16px;
+  text-align: left;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.dashboard-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.88rem;
+  vertical-align: top;
+}
+.dashboard-table tbody tr:last-child td { border-bottom: none; }
+.dashboard-table tbody tr:hover { background: var(--surface-alt); }
+
+.project-name { font-weight: 600; color: var(--text); display: block; margin-bottom: 2px; }
+.project-date { font-size: 0.75rem; color: var(--text-muted); }
+
+.artifacts a {
+  color: var(--primary-light);
+  text-decoration: none;
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+.artifacts a:hover { text-decoration: underline; }
+.sep { color: var(--border); margin: 0 4px; font-size: 0.7rem; }
+.artifacts-v2 { margin-top: 4px; }
+.artifacts-v2 a { color: var(--text-muted); font-size: 0.75rem; }
+.version-label { font-size: 0.7rem; font-weight: 600; color: var(--text-muted); margin-right: 2px; }
+
+.summary { color: var(--text-muted); font-size: 0.84rem; line-height: 1.5; max-width: 280px; }
+
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.badge-version { background: var(--surface-alt); color: var(--primary-light); }
+.badge-live { background: var(--success-light); color: var(--success); }
+.badge-pending { background: var(--accent-light); color: var(--accent); }
+.badge-internal { background: var(--surface-alt); color: var(--primary-light); }
+.badge-flywheel { background: var(--warning-light); color: var(--warning); }
+
+.loading {
+  text-align: center;
+  padding: 48px 24px;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+.error {
+  text-align: center;
+  padding: 48px 24px;
+  color: var(--accent);
+  font-size: 0.95rem;
+}
+
+footer {
+  text-align: center;
+  padding: 24px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 900px) {
+  .dashboard-table, .dashboard-table thead, .dashboard-table tbody,
+  .dashboard-table tr, .dashboard-table th, .dashboard-table td { display: block; }
+  .dashboard-table thead { display: none; }
+  .dashboard-table { background: transparent; box-shadow: none; }
+  .dashboard-table tbody tr {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: var(--card-shadow);
+    display: block;
+  }
+  .dashboard-table td {
+    border-bottom: none;
+    padding: 4px 0;
+  }
+  .dashboard-table td::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.68rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    margin-bottom: 2px;
+    margin-top: 8px;
+  }
+  .dashboard-table td:first-child::before { margin-top: 0; }
+  .summary { max-width: none; }
+}
+
+@media print {
+  header { background: var(--primary) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .dashboard-table thead th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .badge { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .artifacts a::after { content: " (" attr(href) ")"; font-size: 0.65rem; color: var(--text-muted); }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <h1 id="client-name">Loading...</h1>
+    <p class="subtitle">Project Activity Dashboard</p>
+    <div class="meta">
+      <span id="project-count"></span>
+      <span id="last-updated"></span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="container">
+    <div id="loading" class="loading">Loading projects...</div>
+    <div id="error" class="error" hidden></div>
+    <table class="dashboard-table" id="dashboard" hidden>
+      <thead>
+        <tr>
+          <th>Project</th>
+          <th>Artifacts</th>
+          <th>Summary</th>
+          <th>Ver</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="project-rows"></tbody>
+    </table>
+  </div>
+</main>
+
+<footer>
+  <p>noboxAI &middot; Client Portal</p>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  // --- Config: read from ../projects.json (sibling to dashboard/) ---
+  var MANIFEST_URL = '../projects.json';
+
+  // --- Badge mapping ---
+  var BADGE_MAP = {
+    'live':              { cls: 'badge-live',     label: 'Live' },
+    'pending':           { cls: 'badge-pending',  label: null },
+    'flywheel-active':   { cls: 'badge-flywheel', label: 'Flywheel active' },
+    'flywheel-complete': { cls: 'badge-flywheel', label: 'Flywheel complete' },
+    'internal':          { cls: 'badge-internal', label: 'Internal' },
+    'superseded':        { cls: 'badge-internal', label: 'Superseded' }
+  };
+
+  function escapeHtml(str) {
+    var div = document.createElement('div');
+    div.appendChild(document.createTextNode(str || ''));
+    return div.innerHTML;
+  }
+
+  function badgeFor(meta) {
+    var status = (meta.status || 'live').toLowerCase();
+    var entry = BADGE_MAP[status] || { cls: 'badge-live', label: status };
+    var label = entry.label;
+    if (status === 'pending' && meta.decisions_count) {
+      label = meta.decisions_count + ' decisions pending';
+    } else if (status === 'pending') {
+      label = 'Pending';
+    }
+    return '<span class="badge ' + entry.cls + '">' + escapeHtml(label) + '</span>';
+  }
+
+  function buildArtifactLinks(meta) {
+    var parts = [];
+    var base = '../' + encodeURIComponent(meta.slug) + '/';
+
+    // Primary artifact link
+    if (meta.artifacts && meta.artifacts.primary) {
+      parts.push('<a href="' + base + '">View</a>');
+    }
+
+    // Named artifact links (briefing, input_form, etc.)
+    if (meta.artifacts) {
+      if (meta.artifacts.briefing && meta.artifacts.briefing !== meta.artifacts.primary) {
+        parts.push('<a href="' + base + meta.artifacts.briefing + '">Briefing</a>');
+      }
+      if (meta.artifacts.input_form) {
+        parts.push('<a href="' + base + meta.artifacts.input_form + '">Input Form</a>');
+      }
+      if (meta.artifacts.submit) {
+        parts.push('<a href="' + base + meta.artifacts.submit + '">API</a>');
+      }
+    }
+
+    return parts.join('<span class="sep">&middot;</span>');
+  }
+
+  function buildRow(meta) {
+    var tr = document.createElement('tr');
+    tr.innerHTML =
+      '<td data-label="Project">' +
+        '<span class="project-name">' + escapeHtml(meta.name) + '</span>' +
+        '<span class="project-date">' + escapeHtml(meta.date || '') + '</span>' +
+      '</td>' +
+      '<td data-label="Artifacts" class="artifacts">' +
+        buildArtifactLinks(meta) +
+      '</td>' +
+      '<td data-label="Summary" class="summary">' + escapeHtml(meta.summary || '') + '</td>' +
+      '<td data-label="Version"><span class="badge badge-version">' + escapeHtml(meta.version || 'v1') + '</span></td>' +
+      '<td data-label="Status">' + badgeFor(meta) + '</td>';
+    return tr;
+  }
+
+  function render(manifest) {
+    // Set client name
+    var clientName = manifest.client_name || 'Client';
+    document.getElementById('client-name').textContent = clientName;
+    document.title = clientName + ' \u2014 Project Dashboard';
+
+    var projects = manifest.projects || [];
+
+    // Sort by date descending
+    projects.sort(function (a, b) {
+      return (b.date || '').localeCompare(a.date || '');
+    });
+
+    // Update header meta
+    document.getElementById('project-count').textContent = projects.length + ' Project' + (projects.length !== 1 ? 's' : '');
+    document.getElementById('last-updated').textContent = 'Last updated: ' + (manifest.updated || new Date().toISOString().slice(0, 10));
+
+    // Build rows
+    var tbody = document.getElementById('project-rows');
+    tbody.innerHTML = '';
+    for (var i = 0; i < projects.length; i++) {
+      tbody.appendChild(buildRow(projects[i]));
+    }
+
+    // Show table
+    document.getElementById('loading').hidden = true;
+    document.getElementById('dashboard').hidden = false;
+  }
+
+  function showError(msg) {
+    document.getElementById('loading').hidden = true;
+    var el = document.getElementById('error');
+    el.textContent = msg;
+    el.hidden = false;
+  }
+
+  // --- Boot: fetch manifest, then render ---
+  var xhr = new XMLHttpRequest();
+  xhr.open('GET', MANIFEST_URL, true);
+  xhr.onload = function () {
+    if (xhr.status >= 200 && xhr.status < 300) {
+      try {
+        var manifest = JSON.parse(xhr.responseText);
+        render(manifest);
+      } catch (e) {
+        showError('Failed to parse projects.json: ' + e.message);
+      }
+    } else {
+      showError('Failed to load projects.json (HTTP ' + xhr.status + ')');
+    }
+  };
+  xhr.onerror = function () {
+    showError('Network error loading projects.json');
+  };
+  xhr.send();
+
+})();
+</script>
+
+</body>
+</html>
